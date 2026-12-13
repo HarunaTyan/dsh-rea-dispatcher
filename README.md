@@ -7,8 +7,8 @@ DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP
 | 接入方式 | 工具数 | 进入上下文 | 折算 token |
 | --- | --- | --- | --- |
 | 直接挂载 REA | 285 | 411,749 B | 约 10 万至 12 万 |
-| 本插件（默认） | 9 | 3,539 字符 / 5,547 B | 约 1.4 K |
-| 本插件（`domainTools: false`） | 3 | 1,519 字符 / 2,267 B | 可忽略 |
+| 本插件（默认） | 9 | 3,561 字符 / 5,573 B | 约 1.4 K |
+| 本插件（`domainTools: false`） | 3 | 1,541 字符 / 2,293 B | 可忽略 |
 
 > 数字按 `{name, description, parameters}` 序列化后计算，字符数与 UTF-8 字节数分开给。
 > 目录快照取自 `rea-agents` 7.1.0（285 个工具）。离线复算：`node test/ab-surface.mjs`，不需要装 REA；B 侧数字是宿主编译产物，装了宿主包才会打印。
