@@ -39,15 +39,16 @@ const mcpTable = tools.map((tool) => ({
   parameters: tool.inputSchema ?? {},
 }))
 const mcpJson = JSON.stringify(mcpTable)
-const perTool = tools.map((tool, index) => JSON.stringify(mcpTable[index]).length)
+const mcpBytes = Buffer.byteLength(mcpJson)
+const perTool = tools.map((tool, index) => Buffer.byteLength(JSON.stringify(mcpTable[index])))
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`
 const toks = (n) => `${Math.round(n / 4 / 1000)}k–${Math.round(n / 3.5 / 1000)}k tok`
 
 console.log('REA version          ', catalog.reaVersion, `(${tools.length} tools)`)
 console.log('source               ', source)
-console.log('A  market row  bytes ', mcpJson.length, kb(mcpJson.length), '≈', toks(mcpJson.length))
-console.log('A  per-tool          ', `min ${Math.min(...perTool)} / avg ${Math.round(mcpJson.length / perTool.length)} / max ${Math.max(...perTool)} B`)
+console.log('A  market row        ', `${mcpJson.length} chars / ${mcpBytes} bytes`, kb(mcpBytes), '≈', toks(mcpBytes))
+console.log('A  per-tool          ', `min ${Math.min(...perTool)} / avg ${Math.round(mcpBytes / perTool.length)} / max ${Math.max(...perTool)} B`)
 console.log('A  largest 3         ', [...tools]
   .map((tool, index) => ({ name: tool.name, bytes: perTool[index] }))
   .sort((a, b) => b.bytes - a.bytes)
@@ -56,7 +57,7 @@ console.log('A  largest 3         ', [...tools]
   .join(', '))
 
 // Projection to the pinned 229-tool release (dsh-plugin-rea pins rea-agents 6.8.0).
-const projected = Math.round((mcpJson.length / tools.length) * 229)
+const projected = Math.round((mcpBytes / tools.length) * 229)
 console.log('A  projected 229 tool', projected, kb(projected), '≈', toks(projected))
 
 // ---- B: our dispatcher (needs the host packages) --------------------------
@@ -89,7 +90,7 @@ const oursJson = JSON.stringify(ours)
 const ourChars = oursJson.length
 const ourBytes = Buffer.byteLength(oursJson)
 console.log('B  our dispatcher    ', ourChars, 'chars /', ourBytes, 'bytes ≈', toks(ourBytes), `(${ours.length} tools)`)
-console.log('ratio A/B            ', `${(mcpJson.length / Buffer.byteLength(oursJson)).toFixed(0)}×`, '(bytes ÷ bytes)')
+console.log('ratio A/B            ', `${(mcpBytes / Buffer.byteLength(oursJson)).toFixed(0)}×`, '(bytes ÷ bytes)')
 
 // Same measurement with the domain entry points switched off (3 commands).
 const offRegistry = new Map()
@@ -104,7 +105,7 @@ const offJson = JSON.stringify(
   [...offRegistry.values()].map((d) => ({ name: d.name, description: d.description, parameters: d.parameters })),
 )
 console.log('B  domainTools:false  ', offJson.length, 'chars /', Buffer.byteLength(offJson), 'bytes', `(${offRegistry.size} tools)`)
-console.log('ratio A/B (3 tools)   ', `${(mcpJson.length / Buffer.byteLength(offJson)).toFixed(0)}×`, '(bytes ÷ bytes)')
+console.log('ratio A/B (3 tools)   ', `${(mcpBytes / Buffer.byteLength(offJson)).toFixed(0)}×`, '(bytes ÷ bytes)')
 
 // What one schema fetch costs under each design (a session needs ~30 tools).
 const helps = []
