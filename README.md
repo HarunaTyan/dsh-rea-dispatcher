@@ -1,17 +1,17 @@
 # dsh-rea-dispatcher
 
-DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP 服务，npm 包 `rea-agents`，后端 [Ghidra](https://ghidra-sre.org/)、[Hopper](https://www.hopperapp.com/)、[IDA](https://hex-rays.com/ida-pro/)）的 207 个工具折叠成 3 条命令，另有 6 个只读域入口。常驻约 5 KB，直挂约 757 KB。
+DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP 服务，npm 包 `rea-agents`，后端 [Ghidra](https://ghidra-sre.org/)、[Hopper](https://www.hopperapp.com/)、[IDA](https://hex-rays.com/ida-pro/)）的 200 多个工具折叠成 3 条命令，另有 6 个只读域入口。常驻约 5 KB，直挂约 400 KB。
 
 ## 体积
 
 | 接入方式 | 工具数 | 进入上下文 | 折算 token |
 | --- | --- | --- | --- |
-| 直接挂载 REA | 207 | 775,016 B | 约 19 万至 22 万 |
+| 直接挂载 REA | 285 | 411,749 B | 约 10 万至 12 万 |
 | 本插件（默认） | 9 | 3,404 字符 / 5,322 B | 约 1.3 K |
 | 本插件（`domainTools: false`） | 3 | 1,481 字符 / 2,213 B | 可忽略 |
 
 > 数字按 `{name, description, parameters}` 序列化后计算，字符数与 UTF-8 字节数分开给。
-> 离线复算：`node test/ab-surface.mjs`（用 `test/fixtures/` 里的目录快照，不需要装 REA）；B 侧数字是宿主编译产物，装了宿主包才会打印。
+> 目录快照取自 `rea-agents` 7.1.0（285 个工具）。离线复算：`node test/ab-surface.mjs`，不需要装 REA；B 侧数字是宿主编译产物，装了宿主包才会打印。
 
 ## 工具
 
@@ -32,7 +32,7 @@ DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP
 | --- | --- |
 | DSH | 宿主 |
 | Node.js 22 或 24 | 运行 REA 的 MCP 入口 |
-| rea-agents | 提供 207 个逆向工具 |
+| rea-agents | 提供 200 多个逆向工具（7.1.0 实测 285 个） |
 | Ghidra 12.1.x 与 JDK 21 | 供需要引擎的工具使用 |
 
 ```bash
@@ -44,7 +44,7 @@ dsh plugin --profile <profile> add github:HarunaTyan/dsh-rea-dispatcher
 
 > 引擎路径默认读 `GHIDRA_INSTALL_DIR` 与 `JAVA_HOME`。没配也能加载并列目录，只有用到引擎的工具会报 REA 自己的错。缺 `rea-agents` 时返回可直接执行的安装提示。
 
-> 宿主版本区间 `>=0.2.1-rc.1 <0.3.0-0`；`0.2.2-rc.x` 这类后续预发布不在区间内，需要时发版扩区间。
+> 宿主版本区间 `>=0.2.1-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`。SemVer 要求预发布版本与区间里某个比较器同元组，所以 `0.2.2-rc.x` 不受前段约束、`0.3.1-rc.x` 也不受后段约束；新宿主预发布（例如 `0.3.1-rc.1`）要发版扩区间，改写语法解决不了。
 
 ## 使用
 
@@ -126,10 +126,13 @@ REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上
 | `当前目录未授权` | 会话目录不在 `cwdAllow` 里，调整配置或在允许目录开会话 |
 | `target_format_unsupported` | 目标格式不支持，见上面 REA 侧限制 |
 | `capability_unavailable` | 缺外部工具，例如 `tshark` |
+| 插件被宿主跳过或停用 | 宿主版本不在上面的 `engines.dsh` 区间；升到区间内的宿主，或发版扩区间 |
 
 ## 开发与反馈
 
 测试脚本在仓库里，npm 包不含 `test/`。
+
+推送受白名单约束：`.githooks/pre-push` 只放行 `package.json`、`README.md`、`LICENSE`、`cordis.patch.yml`、`.gitignore`、`lib/`、`test/`、`.githooks/`、`.github/` 里的改动，其余文件会被拒绝。克隆后执行一次 `git config core.hooksPath .githooks`；确需推送白名单外文件时用 `PUSH_WHITELIST_ALLOW=1 git push`。
 
 ```bash
 git clone https://github.com/HarunaTyan/dsh-rea-dispatcher && cd dsh-rea-dispatcher
