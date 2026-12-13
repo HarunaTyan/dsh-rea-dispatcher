@@ -1,13 +1,13 @@
 # dsh-rea-dispatcher
 
-DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP 服务，npm 包 `rea-agents`，后端 [Ghidra](https://ghidra-sre.org/)、[Hopper](https://www.hopperapp.com/)、[IDA](https://hex-rays.com/ida-pro/)）的 200 多个工具折叠成 3 条命令，另有 6 个只读域入口。常驻约 5.5 KB，直挂约 400 KB。
+DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP 服务，npm 包 `rea-agents`，后端 [Ghidra](https://ghidra-sre.org/)、[Hopper](https://www.hopperapp.com/)、[IDA](https://hex-rays.com/ida-pro/)）的 285 个工具折叠成 3 条命令，另有 6 个只读域入口。常驻约 5.5 KB，直挂约 412 KB。
 
 ## 体积
 
 | 接入方式 | 工具数 | 进入上下文 | 折算 token |
 | --- | --- | --- | --- |
 | 直接挂载 REA | 285 | 411,749 B | 约 10 万至 12 万 |
-| 本插件（默认） | 9 | 3,561 字符 / 5,573 B | 约 1.4 K |
+| 本插件（默认） | 9 | 3,561 字符 / 5,573 B | 约 1.4–1.6 K |
 | 本插件（`domainTools: false`） | 3 | 1,541 字符 / 2,293 B | 可忽略 |
 
 > 数字按 `{name, description, parameters}` 序列化后计算，字符数与 UTF-8 字节数分开给。
@@ -33,13 +33,15 @@ DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP
 | --- | --- |
 | DSH | 宿主 |
 | Node.js 22 或 24 | 运行 REA 的 MCP 入口 |
-| rea-agents | 提供 200 多个逆向工具（7.1.0 实测 285 个） |
+| rea-agents | 提供这 285 个逆向工具（7.1.0） |
 | Ghidra 12.2 与 JDK 25 | 供需要引擎的工具使用（REA 7.1.0 的要求；REA 6.x 用 Ghidra 12.1.x 与 JDK 21） |
 
 ```bash
 npm i -g rea-agents
-dsh plugin --profile <profile> add github:HarunaTyan/dsh-rea-dispatcher
+dsh plugin --profile <profile> add dsh-rea-dispatcher
 ```
+
+`dsh plugin add` 转发给 pnpm，装的是 npm 包；npm 与 GitHub Release 按同一版本发。也可以直接装发布资产：`install_bundle https://github.com/HarunaTyan/dsh-rea-dispatcher/releases/latest/download/dsh-rea-dispatcher.tgz`。
 
 装好后在市场启用，或由 AI 侧调用 `plugin_manager set_bundle dsh-rea-dispatcher enabled=true`，无需重启。`dsh --profile <profile> --dump-config` 里出现 `- id: rea-dispatcher` 即生效。
 
@@ -68,7 +70,7 @@ rea_call name=inspect_native_load_image arguments={"path":"C:/target/app.exe"}
 
 REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上一轮 `open_binary` 成功，下一轮仍可能报 `No app is open`。插件默认自动重开并重试一次，输出里会标注；`autoReopen: false` 关掉。
 
-> 返回超过 `maxBytes` 时截断，全文落盘并在尾部给出路径与行数，可用 `ops_read_files` 或 `ops_grep` 分段读。
+> 返回超过 `maxBytes` 时截断，全文落盘并在尾部给出路径与行数，用文件读取工具分段读（`read`；装了 dsh-ops 时是 `ops_read_files`）。
 
 ## 配置
 
@@ -78,8 +80,8 @@ REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上
 - id: rea-dispatcher
   config:
     cwdAllow: ['D:/re-projects']
-    ghidraDir: "D:/tools/ghidra_12.1.4_PUBLIC"
-    javaHome: "D:/tools/JDK21"
+    ghidraDir: "D:/tools/ghidra_12.2_PUBLIC"
+    javaHome: "D:/tools/jdk-25.0.5.1+2"
     callTimeoutMs: 600000
     maxBytes: 40000
 ```
@@ -95,6 +97,8 @@ REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上
 | `maxBytes` | 单次返回上限 | 20000 |
 | `autoReopen` | 掉线自动重开一次 | `true` |
 | `spill` | 超限时落盘全文 | `true` |
+| `spillDir` | 落盘目录 | 空 = `<DSH_HOME>/rea-spill` |
+| `spillKeep` | 落盘文件保留份数 | 50 |
 | `domainTools` | 是否注册 6 个域入口 | `true` |
 | `domainLimit` | 域清单条数上限 | 40 |
 | `helpMaxChars` | `rea_help` 返回上限 | 12000 |
@@ -116,8 +120,8 @@ REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上
 
 ## REA 侧限制
 
-- **Windows 上只吃 native PE 与 raw 6502**。ELF 能 `open_binary`，深分析会被四个 provider 全拒，报 `target_format_unsupported`；打开成功不等于可分析。
-- **不带符号**。同目录 PDB 不会被导入，函数仍显示为 `FUN_1400xxxxx`，要符号得本地跑 `analyzeHeadless`。
+- **Windows 上本机只验证过 native PE**。ELF 能 `open_binary`，深分析在 6.7.0 上被四个 provider 全拒（`target_format_unsupported`）；7.x 新增了部分 RISC-V / MIPS ELF 与裸固件目标，本仓库没验证。打开成功不等于可分析。
+- **不带符号**。REA 不导入同目录 PDB，函数仍显示为 `FUN_1400xxxxx`，要符号得本地跑 `analyzeHeadless`。
 - **引擎版本有下限**。`rea-agents` 7.1.0 的 doctor 只接受 Ghidra `12.x >= 12.2` 与 JDK `25+`；版本不够时工具能列出来，但引擎类工具会失败。
 
 ## 排错

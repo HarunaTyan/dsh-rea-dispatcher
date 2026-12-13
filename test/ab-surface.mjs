@@ -89,7 +89,7 @@ const oursJson = JSON.stringify(ours)
 const ourChars = oursJson.length
 const ourBytes = Buffer.byteLength(oursJson)
 console.log('B  our dispatcher    ', ourChars, 'chars /', ourBytes, 'bytes ≈', toks(ourBytes), `(${ours.length} tools)`)
-console.log('ratio A/B            ', `${(mcpJson.length / oursJson.length).toFixed(0)}×`)
+console.log('ratio A/B            ', `${(mcpJson.length / Buffer.byteLength(oursJson)).toFixed(0)}×`, '(bytes ÷ bytes)')
 
 // Same measurement with the domain entry points switched off (3 commands).
 const offRegistry = new Map()
@@ -104,7 +104,7 @@ const offJson = JSON.stringify(
   [...offRegistry.values()].map((d) => ({ name: d.name, description: d.description, parameters: d.parameters })),
 )
 console.log('B  domainTools:false  ', offJson.length, 'chars /', Buffer.byteLength(offJson), 'bytes', `(${offRegistry.size} tools)`)
-console.log('ratio A/B (3 tools)   ', `${(mcpJson.length / offJson.length).toFixed(0)}×`)
+console.log('ratio A/B (3 tools)   ', `${(mcpJson.length / Buffer.byteLength(offJson)).toFixed(0)}×`, '(bytes ÷ bytes)')
 
 // What one schema fetch costs under each design (a session needs ~30 tools).
 const helps = []
