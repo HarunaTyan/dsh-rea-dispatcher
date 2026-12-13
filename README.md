@@ -34,7 +34,7 @@ DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP
 | DSH | 宿主 |
 | Node.js 22 或 24 | 运行 REA 的 MCP 入口 |
 | rea-agents | 提供 200 多个逆向工具（7.1.0 实测 285 个） |
-| Ghidra 12.1.x 与 JDK 21 | 供需要引擎的工具使用 |
+| Ghidra 12.2 与 JDK 25 | 供需要引擎的工具使用（REA 7.1.0 的要求；REA 6.x 用 Ghidra 12.1.x 与 JDK 21） |
 
 ```bash
 npm i -g rea-agents
@@ -118,6 +118,7 @@ REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上
 
 - **Windows 上只吃 native PE 与 raw 6502**。ELF 能 `open_binary`，深分析会被四个 provider 全拒，报 `target_format_unsupported`；打开成功不等于可分析。
 - **不带符号**。同目录 PDB 不会被导入，函数仍显示为 `FUN_1400xxxxx`，要符号得本地跑 `analyzeHeadless`。
+- **引擎版本有下限**。`rea-agents` 7.1.0 的 doctor 只接受 Ghidra `12.x >= 12.2` 与 JDK `25+`；版本不够时工具能列出来，但引擎类工具会失败。
 
 ## 排错
 
