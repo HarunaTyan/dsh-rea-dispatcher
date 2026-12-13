@@ -1,17 +1,18 @@
 # dsh-rea-dispatcher
 
-DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP 服务，npm 包 `rea-agents`，后端 [Ghidra](https://ghidra-sre.org/)、[Hopper](https://www.hopperapp.com/)、[IDA](https://hex-rays.com/ida-pro/)）的 200 多个工具折叠成 3 条命令，另有 6 个只读域入口。常驻约 5 KB，直挂约 400 KB。
+DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP 服务，npm 包 `rea-agents`，后端 [Ghidra](https://ghidra-sre.org/)、[Hopper](https://www.hopperapp.com/)、[IDA](https://hex-rays.com/ida-pro/)）的 200 多个工具折叠成 3 条命令，另有 6 个只读域入口。常驻约 5.5 KB，直挂约 400 KB。
 
 ## 体积
 
 | 接入方式 | 工具数 | 进入上下文 | 折算 token |
 | --- | --- | --- | --- |
 | 直接挂载 REA | 285 | 411,749 B | 约 10 万至 12 万 |
-| 本插件（默认） | 9 | 3,404 字符 / 5,322 B | 约 1.3 K |
-| 本插件（`domainTools: false`） | 3 | 1,481 字符 / 2,213 B | 可忽略 |
+| 本插件（默认） | 9 | 3,539 字符 / 5,547 B | 约 1.4 K |
+| 本插件（`domainTools: false`） | 3 | 1,519 字符 / 2,267 B | 可忽略 |
 
 > 数字按 `{name, description, parameters}` 序列化后计算，字符数与 UTF-8 字节数分开给。
 > 目录快照取自 `rea-agents` 7.1.0（285 个工具）。离线复算：`node test/ab-surface.mjs`，不需要装 REA；B 侧数字是宿主编译产物，装了宿主包才会打印。
+> 按工具名整词归域后：native 107、apk 40、web 32、mobile 24、firmware 14、通用 68。域入口只决定列出哪批名字，不改变 `rea_call` 的能力范围。
 
 ## 工具
 
