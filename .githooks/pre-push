@@ -1,7 +1,7 @@
 #!/bin/sh
 # Reject pushes that change files outside the release whitelist.
 # Git feeds one "local-ref local-sha remote-ref remote-sha" line per pushed ref on stdin.
-allow='^(package\.json|README\.md|LICENSE|cordis\.patch\.yml|\.gitignore|lib/|test/|\.githooks/|\.github/)'
+allow='^(package\.json|README\.md|LICENSE|cordis\.patch\.yml|\.gitignore|MAINTAINING\.md|CHANGELOG\.md|lib/|test/|\.githooks/|\.github/)'
 
 if [ "${PUSH_WHITELIST_ALLOW:-0}" = "1" ]; then
   echo "pre-push: whitelist bypassed by PUSH_WHITELIST_ALLOW=1"
@@ -33,7 +33,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 done
 
 if [ "$fail" = "1" ]; then
-  echo "allowed: package.json README.md LICENSE cordis.patch.yml .gitignore lib/ test/ .githooks/ .github/"
+  echo "allowed: package.json README.md LICENSE cordis.patch.yml .gitignore MAINTAINING.md CHANGELOG.md lib/ test/ .githooks/ .github/"
   echo "override once with: PUSH_WHITELIST_ALLOW=1 git push"
   exit 1
 fi

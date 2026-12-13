@@ -45,6 +45,8 @@ dsh plugin --profile <profile> add dsh-rea-dispatcher
 
 装好后在市场启用，或由 AI 侧调用 `plugin_manager set_bundle dsh-rea-dispatcher enabled=true`，无需重启。`dsh --profile <profile> --dump-config` 里出现 `- id: rea-dispatcher` 即生效。
 
+查已装的插件版本：`rea_tools` 首行末尾带 `dsh-rea-dispatcher <版本>`；命令行用 `dsh plugin --profile <profile> why dsh-rea-dispatcher`。
+
 > 引擎路径默认读 `GHIDRA_INSTALL_DIR` 与 `JAVA_HOME`。没配也能加载并列目录，只有用到引擎的工具会报 REA 自己的错。缺 `rea-agents` 时返回可直接执行的安装提示。
 
 > 宿主版本区间 `>=0.2.1-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`。SemVer 要求预发布版本与区间里某个比较器同元组，所以 `0.2.2-rc.x` 不受前段约束、`0.3.1-rc.x` 也不受后段约束；新宿主预发布（例如 `0.3.1-rc.1`）要发版扩区间，改写语法解决不了。
@@ -94,7 +96,7 @@ REA 的错误原样返回，只在首行标注来源。REA 的会话状态可能
 | `ghidraDir` | 注入 `GHIDRA_INSTALL_DIR` | 同名环境变量 |
 | `javaHome` | 注入 `JAVA_HOME`，并把其 `bin` 前置到 PATH | 同名环境变量 |
 | `cwdAllow` | 会话目录白名单 | `[]`，不限制 |
-| `maxBytes` | 单次返回上限 | 20000 |
+| `maxBytes` | 单次返回上限（按 UTF-16 字符计，不是字节） | 20000 |
 | `autoReopen` | 掉线自动重开一次 | `true` |
 | `spill` | 超限时落盘全文 | `true` |
 | `spillDir` | 落盘目录 | 空 = `<DSH_HOME>/rea-spill` |
@@ -138,8 +140,6 @@ REA 的错误原样返回，只在首行标注来源。REA 的会话状态可能
 
 测试脚本在仓库里，npm 包不含 `test/`。
 
-推送受白名单约束：`.githooks/pre-push` 只放行 `package.json`、`README.md`、`LICENSE`、`cordis.patch.yml`、`.gitignore`、`lib/`、`test/`、`.githooks/`、`.github/` 里的改动，其余文件会被拒绝。克隆后执行一次 `git config core.hooksPath .githooks`；确需推送白名单外文件时用 `PUSH_WHITELIST_ALLOW=1 git push`。
-
 ```bash
 git clone https://github.com/HarunaTyan/dsh-rea-dispatcher && cd dsh-rea-dispatcher
 node test/resolver.mjs
@@ -147,6 +147,8 @@ node test/smoke.mjs
 node test/ab-surface.mjs
 node test/start-failure.mjs
 ```
+
+推送白名单、发版步骤与文档分层规则见 [MAINTAINING.md](https://github.com/HarunaTyan/dsh-rea-dispatcher/blob/main/MAINTAINING.md)。变更记录见 [CHANGELOG.md](https://github.com/HarunaTyan/dsh-rea-dispatcher/blob/main/CHANGELOG.md)。
 
 问题提到 [Issues](https://github.com/HarunaTyan/dsh-rea-dispatcher/issues)，附 DSH 版本、`rea-agents` 版本与报错原文。个人维护，按优先级尽力修复。
 

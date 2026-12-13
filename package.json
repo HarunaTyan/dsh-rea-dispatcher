@@ -1,6 +1,6 @@
 {
   "name": "dsh-rea-dispatcher",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "description": "Wraps REA's 200+ reverse-engineering MCP tools (Ghidra / Hopper / IDA backends) into three commands plus six read-only domain entries for DeepSeek Harness, instead of a multi-megabyte tool list in every request.",
   "type": "module",
   "license": "MIT",
@@ -30,7 +30,7 @@
     "dsh": ">=0.2.1-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.1 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.1 <0.4.0-0",
     "@deepseek-ai/schemastery": ">=3 <4"
   },
   "peerDependenciesMeta": {
