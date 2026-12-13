@@ -10,7 +10,7 @@ DeepSeek Harness 插件。把 [REA](https://github.com/morluto/rea)（逆向 MCP
 | 本插件（默认） | 9 | 3,561 字符 / 5,573 B | 约 1.4–1.6 K |
 | 本插件（`domainTools: false`） | 3 | 1,541 字符 / 2,293 B | 可忽略 |
 
-> 数字按 `{name, description, parameters}` 序列化后计算，字符数与 UTF-8 字节数分开给。
+> 数字按 `{name, description, parameters}` 序列化后计算，字符数与 UTF-8 字节数分开给；直挂一侧按官方 `dsh-mcp-client` 的注册形状算，工具名带 `mcp__rea__` 前缀。
 > 目录快照取自 `rea-agents` 7.1.0（285 个工具）。离线复算：`node test/ab-surface.mjs`，不需要装 REA；B 侧数字是宿主编译产物，装了宿主包才会打印。
 > 按工具名整词归域后：native 107、apk 40、web 32、mobile 24、firmware 14、通用 68。域入口只决定列出哪批名字，不改变 `rea_call` 的能力范围。
 
@@ -41,7 +41,7 @@ npm i -g rea-agents
 dsh plugin --profile <profile> add dsh-rea-dispatcher
 ```
 
-`dsh plugin add` 转发给 pnpm，装的是 npm 包；npm 与 GitHub Release 按同一版本发。也可以直接装发布资产：`install_bundle https://github.com/HarunaTyan/dsh-rea-dispatcher/releases/latest/download/dsh-rea-dispatcher.tgz`。
+`dsh plugin add` 转发给 pnpm，装的是 npm 包；npm 与 GitHub Release 按同一版本发。也可以在 AI 侧用 `install_bundle` 直接装发布资产：`https://github.com/HarunaTyan/dsh-rea-dispatcher/releases/latest/download/dsh-rea-dispatcher.tgz`。
 
 装好后在市场启用，或由 AI 侧调用 `plugin_manager set_bundle dsh-rea-dispatcher enabled=true`，无需重启。`dsh --profile <profile> --dump-config` 里出现 `- id: rea-dispatcher` 即生效。
 
@@ -68,7 +68,7 @@ rea_call name=inspect_native_load_image arguments={"path":"C:/target/app.exe"}
 ⚠️ `0x…` 若不是函数入口会退化成 file offset；先 procedure_info 拿入口再调用
 ```
 
-REA 的错误原样返回，只在首行标注来源。REA 会话不跨轮：上一轮 `open_binary` 成功，下一轮仍可能报 `No app is open`。插件默认自动重开并重试一次，输出里会标注；`autoReopen: false` 关掉。
+REA 的错误原样返回，只在首行标注来源。REA 的会话状态可能不跨轮留存（6.x 上实测过上一轮 `open_binary` 成功、下一轮报 `No app is open`）。插件默认自动重开并重试一次，输出里会标注；`autoReopen: false` 关掉。
 
 > 返回超过 `maxBytes` 时截断，全文落盘并在尾部给出路径与行数，用文件读取工具分段读（`read`；装了 dsh-ops 时是 `ops_read_files`）。
 
